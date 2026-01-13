@@ -1,3 +1,4 @@
+import { generateToken } from "../config/generateToken.js";
 import { userModel } from "../models/user.js";
 import { hash, compare, hashSync, compareSync } from "bcryptjs"
 
@@ -27,7 +28,9 @@ export const addUser = (req, res) => {
         newUser.save()
             .then(user => {
                 let { password, ...other } = user.toObject();
-
+                let t = generateToken(other.username, other.role, other._id)
+                console.log(t)
+                other.token = t;
                 return res.status(201).json(other)
             })
             .catch(err => {
@@ -44,7 +47,7 @@ export const login = (req, res) => {
     if (!req.body)
         return res.status(400).json({ title: "missing body", message: "no data" })
 
-    let { email, password :pass} = req.body
+    let { email, password: pass } = req.body
     if (!email || !pass)
         return res.status(400).json({ title: "missing data", message: "email, password are required" })
     userModel.findOne({ email, status: true }).then(user => {
@@ -58,6 +61,9 @@ export const login = (req, res) => {
 
         let { password, ...other } = user.toObject();
 
+        let t = generateToken(other.username, other.role, other._id)
+        console.log(t)
+        other.token = t;
         return res.json(other)
     }).catch(err => {
         return res.status(500).json({ title: "Error logging in", message: err })

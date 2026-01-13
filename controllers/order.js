@@ -54,7 +54,7 @@ export async function cancelOrder(req, res) {
         if (!order)
             return res.status(404).json({ title: "invalid order", message: "order not found" })
         //mongoose אפשר לעדכן ב- 2 שיטות או לשנות כאן ואז לעשות שמירה
-        //או להתשמש בfind and Update_ זהו עדכון ישיר במסד הנתנוים
+        //או להתשמש בfind and Update_ זהו עדכון ישיר במסד הנתונים
 
         if (order.status !== 'pending')
             return res.status(400).json({ title: "cannot cancel order", message: "only pending orders can be cancelled" })
@@ -111,7 +111,7 @@ export async function getOrderById(req, res) {//בדכ כאשר שולפים ה�
 }
 
 export async function getOrdersByUser(req, res) {
-    let userId = req.params.userId
+    let userId = req.userId
     try {
         let orders = await orderModel.find({ userId :userId})
         return res.json(orders)
